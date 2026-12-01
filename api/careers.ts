@@ -49,7 +49,10 @@ async function validate(form: FormData): Promise<{ application: Application } | 
     return { error: "Please check your phone number." };
 
   const file = form.get("cv");
-  if (!(file instanceof File) || file.size === 0) return { error: "Please attach your CV." };
+  // A form entry is a string or a file. Narrowed by what it isn't, not by
+  // `instanceof File`: which File that names differs between Bun's and Node's
+  // types, and Vercel's build checks with the latter.
+  if (file === null || typeof file === "string" || file.size === 0) return { error: "Please attach your CV." };
   if (file.size > CV_MAX_BYTES) return { error: "Your CV is over 4 MB — please attach a smaller file." };
   const ext = file.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
   if (!CV_TYPES[ext]) return { error: "Please attach your CV as a PDF or Word file." };
